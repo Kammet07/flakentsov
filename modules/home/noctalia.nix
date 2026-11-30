@@ -103,7 +103,7 @@
     "noctalia/plugins/asus-profile/plugin.toml".text = ''
       id = "local/asus-profile"
       name = "ASUS Power Profile"
-      version = "1.1.0"
+      version = "1.2.0"
       plugin_api = 24
 
       [[widget]]
@@ -116,10 +116,10 @@
 
       [[panel]]
       id = "picker"
-      name = "ASUS Power Profiles"
+      name = "ASUS Power"
       entry = "picker.luau"
-      width = 176
-      height = 144
+      width = 240
+      height = 240
       placement = "attached"
       open_near_click = true
     '';
@@ -150,6 +150,11 @@
           { id = "performance", label = "Performance" },
       }
       local switching = false
+      local activeProfile
+      local chargeLimit
+      local selectedLimit
+      local chargeLimitBusy = false
+      local renderPicker
 
       local function readProfile(callback)
           if not noctalia.readFileAsync(profilePath, function(contents)
@@ -181,20 +186,107 @@
           end
       end
 
-      function onOpen()
-          readProfile(function(active)
-              local buttons = {}
-              for _, choice in ipairs(profiles) do
-                  table.insert(buttons, ui.button({
-                      key = choice.id,
-                      text = choice.label,
-                      variant = active == choice.id and "primary" or "ghost",
-                      controlSize = "sm",
-                      contentAlign = "start",
-                      onClick = function() selectProfile(choice) end,
-                  }))
+      local function readChargeLimit(callback)
+          if not noctalia.runAsync({ asusctl, "battery", "info" }, function(result)
+              local limit = result.exitCode == 0 and tonumber(result.stdout:match("(%d+)%%"))
+              callback(limit or nil)
+          end) then
+              callback(nil)
+          end
+      end
+
+      local function applyChargeLimit()
+          if chargeLimitBusy or not chargeLimit or selectedLimit == chargeLimit then
+              return
+          end
+
+          local requestedLimit = selectedLimit
+          chargeLimitBusy = true
+          renderPicker()
+
+          local function finish(limit)
+              chargeLimitBusy = false
+              chargeLimit = limit
+              if limit ~= requestedLimit then
+                  noctalia.notifyError("Battery charge limit", "Could not confirm a " .. requestedLimit .. "% charge limit.")
               end
-              panel.render(ui.column({ gap = 4, padding = 8 }, buttons))
+              renderPicker()
+          end
+
+          if not noctalia.runAsync({ asusctl, "battery", "limit", tostring(requestedLimit) }, function()
+              readChargeLimit(finish)
+          end) then
+              finish(chargeLimit)
+          end
+      end
+
+      function renderPicker()
+          local controls = {}
+          for _, choice in ipairs(profiles) do
+              table.insert(controls, ui.button({
+                  key = choice.id,
+                  text = choice.label,
+                  variant = activeProfile == choice.id and "primary" or "ghost",
+                  controlSize = "sm",
+                  contentAlign = "start",
+                  onClick = function() selectProfile(choice) end,
+              }))
+          end
+
+          table.insert(controls, ui.separator({ spacing = 4 }))
+          local chargeLabel = "Charge limit unavailable"
+          if chargeLimit then
+              chargeLabel = string.format("Charge limit %d%%", chargeLimit)
+          elseif chargeLimitBusy then
+              chargeLabel = "Reading charge limit…"
+          end
+          table.insert(controls, ui.label({ key = "charge-label", text = chargeLabel }))
+
+          if chargeLimit then
+              table.insert(controls, ui.slider({
+                  key = "charge-limit",
+                  min = 20,
+                  max = 100,
+                  step = 1,
+                  value = selectedLimit,
+                  controlSize = "sm",
+                  enabled = not chargeLimitBusy,
+                  onChange = function(value)
+                      local limit = tonumber(value)
+                      if limit and not chargeLimitBusy then
+                          selectedLimit = limit
+                          renderPicker()
+                      end
+                  end,
+              }))
+              table.insert(controls, ui.button({
+                  key = "apply-charge-limit",
+                  text = chargeLimitBusy and "Applying…" or string.format("Apply %d%%", selectedLimit),
+                  variant = "primary",
+                  controlSize = "sm",
+                  enabled = not chargeLimitBusy and selectedLimit ~= chargeLimit,
+                  onClick = applyChargeLimit,
+              }))
+          end
+
+          panel.render(ui.column({ gap = 4, padding = 8, align = "stretch" }, controls))
+      end
+
+      function onOpen()
+          if not chargeLimitBusy then
+              chargeLimitBusy = true
+              chargeLimit = nil
+              readChargeLimit(function(limit)
+                  chargeLimitBusy = false
+                  chargeLimit = limit
+                  selectedLimit = limit
+                  renderPicker()
+              end)
+          end
+          renderPicker()
+          readProfile(function(active)
+              activeProfile = active
+              renderPicker()
           end)
       end
     '';
