@@ -41,6 +41,17 @@
           y = 0; 
         };
       };
+      "eDP-2" = {
+        mode = {
+          width = 2560;
+          height = 1600;
+        };
+        scale = 1.5;
+        position = { 
+          x = 0; 
+          y = 0; 
+        };
+      };
       "ASUSTek COMPUTER INC ASUS VG34V N7LMTF092580" = {
         mode = {
           width = 3440;
