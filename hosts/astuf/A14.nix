@@ -1,0 +1,75 @@
+{ config, utils, ... }:
+let
+  fanDevicePath = "/sys/subsystem/hwmon/devices/asus_fan_curve";
+  fanDeviceUnit = "${utils.escapeSystemdPath fanDevicePath}.device";
+in
+{
+  services.udev.extraRules = ''
+    SUBSYSTEM=="hwmon", ATTR{name}=="asus_custom_fan_curve", TAG+="systemd", ENV{SYSTEMD_ALIAS}="${fanDevicePath}"
+  '';
+
+  services.asusd = {
+    enable = true;
+    fanCurvesConfig.text = ''
+      (
+          profiles: (
+              balanced: [
+                  (
+                      fan: CPU,
+                      pwm: (15, 23, 46, 56, 69, 92, 115, 196),
+                      temp: (35, 50, 60, 66, 68, 70, 75, 99),
+                      enabled: true,
+                  ),
+                  (
+                      fan: GPU,
+                      pwm: (8, 20, 38, 48, 64, 87, 107, 186),
+                      temp: (35, 50, 60, 66, 68, 70, 75, 99),
+                      enabled: true,
+                  ),
+              ],
+              performance: [
+                  (
+                      fan: CPU,
+                      pwm: (33, 56, 92, 115, 133, 150, 196, 252),
+                      temp: (35, 55, 63, 64, 67, 71, 75, 99),
+                      enabled: true,
+                  ),
+                  (
+                      fan: GPU,
+                      pwm: (31, 48, 87, 107, 125, 143, 186, 252),
+                      temp: (35, 55, 63, 64, 67, 71, 75, 99),
+                      enabled: true,
+                  ),
+              ],
+              quiet: [
+                  (
+                      fan: CPU,
+                      pwm: (3, 15, 23, 46, 56, 69, 92, 196),
+                      temp: (35, 50, 58, 61, 64, 67, 70, 99),
+                      enabled: true,
+                  ),
+                  (
+                      fan: GPU,
+                      pwm: (3, 8, 20, 38, 48, 64, 87, 186),
+                      temp: (35, 50, 58, 61, 64, 67, 70, 99),
+                      enabled: true,
+                  ),
+              ],
+              custom: [],
+          ),
+      )
+    '';
+  };
+
+  systemd.units.${fanDeviceUnit}.text = ''
+    [Unit]
+    JobTimeoutSec=15s
+  '';
+
+  systemd.services.asusd = {
+    wantedBy = [ "multi-user.target" ];
+    wants = [ fanDeviceUnit ];
+    after = [ fanDeviceUnit ];
+    restartTriggers = [ config.environment.etc."asusd/fan_curves.ron".source ];
+  };
+}

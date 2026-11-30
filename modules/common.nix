@@ -5,7 +5,7 @@
 
   environment.systemPackages = with pkgs; [
     firefox
-    vscode
+    # vscode
 
     git
     vim
