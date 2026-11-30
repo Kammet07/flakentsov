@@ -1,5 +1,6 @@
 { config, utils, ... }:
 let
+  batteryChargeLimit = 75;
   fanDevicePath = "/sys/subsystem/hwmon/devices/asus_fan_curve";
   fanDeviceUnit = "${utils.escapeSystemdPath fanDevicePath}.device";
 in
@@ -10,6 +11,30 @@ in
 
   services.asusd = {
     enable = true;
+
+    # asusd requires a complete configuration. Keep the existing power profiles.
+    asusdConfig.text = ''
+      (
+          charge_control_end_threshold: ${toString batteryChargeLimit},
+          base_charge_control_end_threshold: ${toString batteryChargeLimit},
+          disable_nvidia_powerd_on_battery: true,
+          ac_command: "",
+          bat_command: "",
+          platform_profile_linked_epp: true,
+          platform_profile_on_battery: LowPower,
+          change_platform_profile_on_battery: true,
+          platform_profile_on_ac: Performance,
+          change_platform_profile_on_ac: true,
+          profile_quiet_epp: Power,
+          profile_balanced_epp: BalancePower,
+          profile_custom_epp: Performance,
+          profile_performance_epp: Performance,
+          ac_profile_tunings: {},
+          dc_profile_tunings: {},
+          armoury_settings: {},
+      )
+    '';
+
     fanCurvesConfig.text = ''
       (
           profiles: (
@@ -70,6 +95,9 @@ in
     wantedBy = [ "multi-user.target" ];
     wants = [ fanDeviceUnit ];
     after = [ fanDeviceUnit ];
-    restartTriggers = [ config.environment.etc."asusd/fan_curves.ron".source ];
+    restartTriggers = [
+      config.environment.etc."asusd/asusd.ron".source
+      config.environment.etc."asusd/fan_curves.ron".source
+    ];
   };
 }

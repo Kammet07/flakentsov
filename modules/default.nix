@@ -7,6 +7,7 @@
     ./common.nix
     ./sound.nix
     ./bluetooth.nix
+    ./laptop.nix
 
     ./home
   ];
