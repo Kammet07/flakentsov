@@ -1,9 +1,9 @@
-{ pkgs, inputs, ... }: {
+{ config, inputs, ... }: {
   imports = [
     inputs.home-manager.nixosModules.home-manager
   ];
 
-  home-manager.users.kammet = {
+  home-manager.users.${config.owner} = {
     imports = [
       ./niri.nix
       ./noctalia.nix
@@ -14,11 +14,9 @@
 
     home = {
       stateVersion = "26.05";
-      username = "kammet";
-      homeDirectory = "/home/kammet";
-
+      username = config.owner;
+      homeDirectory = config.users.users.${config.owner}.home;
     };
-
   };
 
 

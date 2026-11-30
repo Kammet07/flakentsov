@@ -1,16 +1,15 @@
-{ inputs, lib, self, ... }: {
-  imports = lib.flatten [
-    (with inputs.nixos-hardware.nixosModules; [
-      common-cpu-amd
-      common-cpu-amd-pstate
-      common-gpu-nvidia-sync
-    ])
-    
+{ config, inputs, ... }: {
+  imports = with inputs.nixos-hardware.nixosModules; [
+    common-cpu-amd-pstate
+    common-gpu-nvidia-sync
+
     ./hardware-configuration.nix
     ./A14.nix
-    
+
     ../../modules
   ];
+
+  owner = "kammet";
 
   networking.hostName = "kammet-nixos-tuf";
 
@@ -27,7 +26,7 @@
     };
   };
 
-  users.users.kammet = {
+  users.users.${config.owner} = {
     isNormalUser = true;
     useDefaultShell = true;
     extraGroups = [

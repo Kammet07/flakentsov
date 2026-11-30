@@ -1,6 +1,6 @@
-{ lib, ... }: {
-  imports = lib.flatten [
-
+{ lib, ... }:
+{
+  imports = [
     ./niri.nix
     ./networking.nix
     ./systemd-boot.nix
@@ -12,7 +12,12 @@
     ./home
   ];
 
-  nix.settings.experimental-features = [
+  options.owner = lib.mkOption {
+    type = lib.types.str;
+    description = "Username of the primary account on this host.";
+  };
+
+  config.nix.settings.experimental-features = [
     "nix-command"
     "flakes"
   ];
