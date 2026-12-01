@@ -10,6 +10,7 @@
       # TODO: ./fish.nix
       ./foot.nix
       ./common.nix
+      ./xdg.nix
     ];
 
     home = {
