@@ -9,6 +9,7 @@
       ./noctalia.nix
       # TODO: ./fish.nix
       ./foot.nix
+      ./gtk.nix
       ./common.nix
       ./xdg.nix
     ];

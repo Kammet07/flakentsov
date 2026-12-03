@@ -1,4 +1,4 @@
-{ pkgs, ... }: {
+{ config, ... }: {
   programs.niri.settings = {
 
 #    spawn-at-startup = [
@@ -27,7 +27,10 @@
 
     };
 
-    cursor.size = 12;
+    cursor = {
+      theme = config.home.pointerCursor.name;
+      inherit (config.home.pointerCursor) size;
+    };
 
     outputs = {
       "eDP-1" = {
