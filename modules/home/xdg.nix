@@ -26,7 +26,7 @@
 
     mimeApps =
       let
-        file-manager = "pcmanfm.desktop";
+        file-manager = "nautilus.desktop";
         browser = "firefox.desktop";
         associations = {
           # Browser

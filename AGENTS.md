@@ -24,6 +24,7 @@ This repository contains my personal flake-based NixOS configuration.
 - Do not update flake.lock unless explicitly requested.
 - Do not modify unrelated configuration files.
 - Never push or commit
+- Main inspiration is https://github.com/joinemm/nix-infra / `~/documents/development/nix-infra`
 
 ## Validation
 

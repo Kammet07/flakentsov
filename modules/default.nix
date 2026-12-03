@@ -8,6 +8,7 @@
     ./sound.nix
     ./bluetooth.nix
     ./laptop.nix
+    ./nautilus.nix
 
     ./home
   ];
