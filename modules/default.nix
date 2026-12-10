@@ -9,6 +9,7 @@
     ./bluetooth.nix
     ./laptop.nix
     ./nautilus.nix
+    ./virtualisation.nix
 
     ./home
   ];
