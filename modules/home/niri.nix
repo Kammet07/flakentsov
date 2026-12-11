@@ -267,6 +267,23 @@
         "play-pause"
       ];
 
+      "Mod+Comma".action.spawn = [
+        "playerctl"
+        "--player=spotify,%any"
+        "previous"
+      ];
+      "Mod+Period".action.spawn = [
+        "playerctl"
+        "--player=spotify,%any"
+        "next"
+      ];
+      "Mod+Slash".action.spawn = [
+        "playerctl"
+        "--player=spotify,%any"
+        "play-pause"
+      ];
+
+
       "XF86MonBrightnessUp" = {
         allow-when-locked = true;
         action.spawn = [
