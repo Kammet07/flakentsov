@@ -36,6 +36,7 @@
       ffmpeg-full
       nix-diff
       p7zip
+      _7zz-rar
       file
   ];
 }
