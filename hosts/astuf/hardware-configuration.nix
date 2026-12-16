@@ -39,16 +39,15 @@
   hardware = {
     graphics.enable = true;
 
-    # TODO: fix nvidia
     nvidia = {
       open = true;
+      dynamicBoost.enable = true;
 
       prime = {
-        # NOT WORKING reverseSync.enable = true;
-        
-        amdgpuBusId = "PCI:66@0:0:0";
-        nvidiaBusId = "PCI:64@0:0:0";
-      }; 
+        # PRIME uses decimal bus numbers for the GPUs at 66:00.0 and 64:00.0.
+        amdgpuBusId = "PCI:102@0:0:0";
+        nvidiaBusId = "PCI:100@0:0:0";
+      };
     };
   };
 }

@@ -10,6 +10,7 @@
     ./laptop.nix
     ./nautilus.nix
     ./virtualisation.nix
+    ./gaming.nix
 
     ./home
   ];

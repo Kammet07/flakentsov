@@ -1,7 +1,7 @@
 { config, inputs, ... }: {
   imports = with inputs.nixos-hardware.nixosModules; [
     common-cpu-amd-pstate
-    common-gpu-nvidia-sync
+    common-gpu-nvidia
 
     ./hardware-configuration.nix
     ./A14.nix

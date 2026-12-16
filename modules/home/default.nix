@@ -12,6 +12,7 @@
       ./gtk.nix
       ./common.nix
       ./xdg.nix
+      ./gaming.nix
     ];
 
     home = {
