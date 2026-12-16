@@ -1,5 +1,6 @@
-{ config, ... }: {
+{ config, lib, pkgs, ... }: {
   programs.niri.settings = {
+    xwayland-satellite.path = lib.getExe pkgs.xwayland-satellite;
 
 #    spawn-at-startup = [
 #      "noctalia"
