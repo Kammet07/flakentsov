@@ -12,6 +12,14 @@
   owner = "kammet";
 
   networking.hostName = "kammet-nixos-tuf";
+  time.timeZone = "Europe/Prague";
+
+  # The UEFI shell's `map -c` identifies the Windows SSD's EFI partition as HD0b.
+  boot.loader.systemd-boot.windows.main = {
+    title = "Windows";
+    efiDeviceHandle = "HD0b";
+    sortKey = "microsoft";
+  };
 
   console.keyMap = "colemak";
 
