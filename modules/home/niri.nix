@@ -358,17 +358,17 @@
 
       "Mod+Page_Down".action.focus-workspace-down = [ ];
       "Mod+Page_Up".action.focus-workspace-up = [ ];
-      "Mod+BracketLeft".action.focus-workspace-down = [ ];
-      "Mod+BracketRight".action.focus-workspace-up = [ ];
+      "Mod+BracketLeft".action.focus-workspace-up = [ ];
+      "Mod+BracketRight".action.focus-workspace-down = [ ];
       "Mod+Ctrl+Page_Down".action.move-column-to-workspace-down = [ ];
       "Mod+Ctrl+Page_Up".action.move-column-to-workspace-up = [ ];
-      "Mod+Ctrl+BracketLeft".action.move-column-to-workspace-down = [ ];
-      "Mod+Ctrl+BracketRight".action.move-column-to-workspace-up = [ ];
+      "Mod+Ctrl+BracketLeft".action.move-column-to-workspace-up = [ ];
+      "Mod+Ctrl+BracketRight".action.move-column-to-workspace-down = [ ];
 
       "Mod+Shift+Page_Down".action.move-workspace-down = [ ];
       "Mod+Shift+Page_Up".action.move-workspace-up = [ ];
-      "Mod+Shift+BracketLeft".action.move-workspace-down = [ ];
-      "Mod+Shift+BracketRight".action.move-workspace-up = [ ];
+      "Mod+Shift+BracketLeft".action.move-workspace-up = [ ];
+      "Mod+Shift+BracketRight".action.move-workspace-down = [ ];
 
       "Mod+WheelScrollDown" = {
         cooldown-ms = 150;
