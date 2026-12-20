@@ -1,10 +1,20 @@
-{ config, utils, ... }:
+{ config, lib, pkgs, utils, ... }:
 let
   batteryChargeLimit = 75;
   fanDevicePath = "/sys/subsystem/hwmon/devices/asus_fan_curve";
   fanDeviceUnit = "${utils.escapeSystemdPath fanDevicePath}.device";
 in
 {
+  # The RTL8852CE stalls Bluetooth audio during Wi-Fi downloads with firmware
+  # 0.27.138.1. Supply the bundled 0.27.56.14 image under the name rtw89 requests.
+  # https://bugzilla.redhat.com/show_bug.cgi?id=2349675
+  hardware.firmware = lib.mkBefore [
+    (pkgs.runCommand "rtl8852ce-wifi-fallback" { } ''
+      install -Dm444 ${pkgs.linux-firmware}/lib/firmware/rtw89/rtw8852c_fw.bin \
+        "$out/lib/firmware/rtw89/rtw8852c_fw-2.bin"
+    '')
+  ];
+
   services.udev.extraRules = ''
     SUBSYSTEM=="hwmon", ATTR{name}=="asus_custom_fan_curve", TAG+="systemd", ENV{SYSTEMD_ALIAS}="${fanDevicePath}"
   '';
