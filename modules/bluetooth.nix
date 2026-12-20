@@ -2,7 +2,7 @@
   hardware = {
     bluetooth = {
       enable = true;
-      powerOnBoot = false;
+      powerOnBoot = true;
       # not sure why this one
       package = pkgs.bluez5-experimental;
 
