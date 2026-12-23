@@ -23,6 +23,11 @@
 
   console.keyMap = "colemak";
 
+  # Render on the Radeon driving the internal panel. DRM node numbers can
+  # change between hybrid and battery-saver boots.
+  home-manager.users.${config.owner}.programs.niri.settings.debug.render-drm-device =
+    "/dev/dri/by-path/pci-0000:66:00.0-render";
+
   # fix copilot button
   services.keyd = {
     enable = true;

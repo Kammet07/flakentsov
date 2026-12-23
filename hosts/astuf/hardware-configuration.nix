@@ -12,9 +12,7 @@
       "sd_mod"
       "rtsx_pci_sdmmc"
     ];
-    initrd.kernelModules = [ ];
     kernelModules = [ "kvm-amd" ];
-    extraModulePackages = [ ];
   };
 
   fileSystems = {
@@ -34,10 +32,9 @@
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
 
-
-
   hardware = {
     graphics.enable = true;
+    amdgpu.initrd.enable = true;
 
     nvidia = {
       open = true;
@@ -51,4 +48,3 @@
     };
   };
 }
-

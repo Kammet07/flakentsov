@@ -110,4 +110,43 @@ in
       config.environment.etc."asusd/fan_curves.ron".source
     ];
   };
+
+  # Removing the dGPU from PCI stalls fan control and keyboard backlight
+  # access on the A14. Keep the core driver for firmware and runtime suspend.
+  specialisation.battery-saver.configuration = { config, ... }: {
+    system.nixos.tags = [ "battery-saver" ];
+    services.xserver.videoDrivers = [ "modesetting" ];
+    hardware.nvidia.prime.offload.enable = false;
+    hardware.firmware = [ config.hardware.nvidia.package.firmware ];
+
+    boot = {
+      extraModulePackages = [ config.hardware.nvidia.package.open ];
+
+      # Initialise NVIDIA before ASUS WMI and restrict device access to root.
+      extraModprobeConfig = ''
+        softdep asus_nb_wmi pre: nvidia
+        options nvidia NVreg_DeviceFileMode=0600
+      '';
+
+      blacklistedKernelModules = [
+        "nouveau"
+        "nova_core"
+        "nvidiafb"
+        "nvidia_drm"
+        "nvidia_modeset"
+        "nvidia_uvm"
+      ];
+    };
+
+    # Runtime D3 requires both the GPU and its HDMI audio function to suspend.
+    services.udev.extraRules = ''
+      ACTION=="add|bind", SUBSYSTEM=="pci", KERNEL=="0000:64:00.[01]", ATTR{vendor}=="0x10de", ATTR{power/control}="auto"
+    '';
+
+    # Start UPower before fan setup so Noctalia can read the battery at login.
+    systemd.services.asusd = {
+      wants = [ "upower.service" ];
+      after = [ "upower.service" ];
+    };
+  };
 }
